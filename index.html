@@ -1,0 +1,697 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211b17">
+<title>雪落在房間裡</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  color: #f6e9d9;
+  background: #211b17;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+.exhibit {
+  width: min(calc(100% - 2.5rem), 90rem, max(46rem, calc((100svh - 10rem) * 1.77778)));
+  margin: 0 auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.masthead, .rail, .controls, .marks { display: flex; align-items: center; }
+.masthead, .rail { justify-content: space-between; gap: 1rem; }
+.masthead h1 { margin: 0; font-size: clamp(1.4rem, 3.2vw, 2.2rem); font-weight: 500; letter-spacing: .13em; }
+.controls { flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+button.control {
+  min-height: 2.5rem;
+  border: 1px solid #a88e705c;
+  border-radius: 999px;
+  padding: .4rem .85rem;
+  background: #3a2f27;
+  font-size: .8rem;
+}
+.control:hover, .control[aria-pressed="true"] { background: #503c2e; border-color: #d6ad7c; }
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: #f1f4f2;
+  border-radius: .35rem;
+  box-shadow: 0 0 0 1px #cdbc9e44, 0 16px 55px #08060466;
+}
+.layer, .backdrop, .ward-placeholder, .snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.layer {
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(5px);
+}
+.layer .backdrop { display: block; object-fit: contain; }
+.backdrop, .ward-placeholder, .snow, .firefly-glow { pointer-events: none; }
+.stage[data-room="cabin"] .cabin,
+.stage[data-room="ward"] .ward { opacity: 1; filter: none; }
+.stage[data-phase="ready"][data-room="cabin"] .cabin,
+.stage[data-phase="ready"][data-room="ward"] .ward { pointer-events: auto; }
+.stage[data-phase="leaving"] .layer {
+  opacity: 0;
+  filter: blur(7px) brightness(1.13);
+  transition: opacity var(--fade-out) cubic-bezier(.3,.15,.4,1), filter var(--fade-out) ease;
+}
+.stage[data-phase="blank"] .layer {
+  opacity: 0;
+  filter: blur(5px);
+}
+.stage[data-phase="entering"] .layer {
+  transition: opacity var(--fade-in) ease, filter var(--fade-in) ease-out;
+}
+
+.hotspot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: 45%;
+  background: transparent;
+  color: #fff2d1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(var(--light) / .55), rgb(var(--light) / .17) 48%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.hotspot:focus-visible { outline: 2px solid #fff3d3; outline-offset: 1px; }
+.hotspot:focus-visible::before { opacity: 1; }
+@media (hover: hover) { .hotspot:hover::before { opacity: 1; } }
+@media (pointer: coarse) {
+  .hotspot::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+.debug-label { display: none; }
+.stage[data-debug] .hotspot {
+  border-radius: 0;
+  outline: 2px dashed #b2f1ff;
+  outline-offset: -1px;
+  background: #4ae2ff24;
+}
+.stage[data-debug] .debug-label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  padding: 1px 4px;
+  background: #122d38;
+  color: white;
+  font: 600 clamp(.56rem, 1vw, .8rem) system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.burst {
+  position: absolute;
+  z-index: 2;
+  width: clamp(3rem, var(--burst-size), 12rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle, rgb(var(--light) / .93) 0%, rgb(var(--light) / .55) 22%, rgb(var(--light) / .25) 43%, rgb(var(--light) / .38) 51%, transparent 71%);
+  animation: spread .84s ease-out both;
+}
+@keyframes spread {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.28); }
+  23% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.15); }
+}
+
+.snow {
+  overflow: hidden;
+  clip-path: polygon(11.4% 4%, 47.6% 16.2%, 47.6% 54.2%, 11.4% 59.2%);
+}
+.flake {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffdf1;
+  animation: drift var(--fall) var(--offset) linear infinite;
+}
+@keyframes drift {
+  0% { opacity: 0; transform: translate(0, -1rem); }
+  25%, 65% { opacity: .44; }
+  100% { opacity: 0; transform: translate(.9rem, 3.5rem); }
+}
+.firefly-glow {
+  position: absolute;
+  left: 65.9%;
+  top: 85.6%;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff1a4ab, #ffcc5b38 36%, transparent 70%);
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+  animation: breathe 4.4s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from { opacity: .22; scale: .84; }
+  to { opacity: .72; scale: 1.12; }
+}
+
+.hint {
+  --tip-width: min(15rem, 95%);
+  position: absolute;
+  z-index: 3;
+  left: clamp(2.5%, calc(var(--tip-x, 50%) - var(--tip-width) / 2), calc(97.5% - var(--tip-width)));
+  top: var(--tip-y, 50%);
+  width: var(--tip-width);
+  padding: .62rem .85rem;
+  border: 1px solid #ebd3ab;
+  border-radius: .65rem;
+  background: #fcf0dbed;
+  color: #443127;
+  box-shadow: 0 5px 25px #27190f45, inset 0 0 16px #ffe7ca88;
+  backdrop-filter: blur(6px);
+  text-align: center;
+  font-size: clamp(.82rem, 2.6vw, 1.04rem);
+  letter-spacing: .06em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(-100% + .2rem));
+  transition: opacity .25s ease, transform .25s ease;
+}
+.hint-name { display: block; font-weight: 700; margin-bottom: .22rem; }
+.hint[data-visible] { opacity: 1; transform: translateY(calc(-100% - .4rem)); }
+
+.ward { background: #dce7e9; }
+.ward .hotspot svg {
+  position: absolute;
+  width: min(98%, 9rem);
+  height: 100%;
+  filter: drop-shadow(0 4px 3px #385b6940);
+  pointer-events: none;
+}
+.ward[data-custom] .hotspot svg { display: none; }
+.ward .hotspot:focus-visible { outline-color: #365866; }
+.ward:not([data-custom]) .hotspot[data-seen] svg { opacity: .78; }
+
+.rail { color: #e0cbb3; font-size: .85rem; flex-wrap: wrap; }
+.rail p { margin: 0; }
+.rail-reading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .85rem; }
+.chapter { color: #f0dbc2; }
+.marks { gap: .45rem; margin-inline-end: .15rem; }
+.mark { width: .38rem; height: .38rem; border-radius: 50%; border: 1px solid #d4b38b; }
+.mark[data-seen] { background: #f3cd8e; box-shadow: 0 0 7px #ffd894a0; }
+.progress { display: flex; gap: .45rem; align-items: center; font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+dialog {
+  color-scheme: light;
+  color: #213b46;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  margin: auto;
+  border: 1px solid #b5c7cc;
+  border-radius: 1rem;
+  padding: clamp(1.35rem, 4vw, 2.45rem);
+  background: #f4f9f9f5;
+  box-shadow: 0 18px 65px #1f313c55;
+}
+dialog::backdrop { background: #172a3880; }
+dialog h2 { margin: 0 2.4rem .45rem 0; font-weight: 500; }
+dialog p { line-height: 1.85; }
+.dialog-story { white-space: pre-line; min-height: 8rem; border-top: 1px solid #b5c7cc; padding-top: 1rem; }
+.close {
+  position: absolute;
+  top: .7rem;
+  right: .7rem;
+  border: 1px solid #a0b7bf;
+  border-radius: 50%;
+  width: 2.3rem;
+  height: 2.3rem;
+  background: transparent;
+}
+.close:focus-visible { outline-color: #365866; }
+@media (max-width: 580px) {
+  .exhibit { width: calc(100% - 1.25rem); gap: .8rem; }
+  .masthead { align-items: flex-start; }
+  .masthead h1 { letter-spacing: .06em; }
+  .controls { gap: .35rem; }
+  button.control { padding-inline: .55rem; min-height: 2.25rem; }
+  .rail { font-size: .76rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flake { display: none; }
+  .firefly-glow { animation: none; opacity: .45; }
+  .burst { animation-name: glow-only; }
+  .layer, .hint, .hotspot::before { transition: none !important; }
+}
+@keyframes glow-only {
+  0%, 100% { opacity: 0; transform: translate(-50%, -50%); }
+  22% { opacity: .7; }
+}
+</style>
+</head>
+<body>
+<main class="exhibit">
+  <header class="masthead">
+    <h1>雪落在房間裡</h1>
+    <div class="controls">
+      <button class="control" id="sound" type="button" aria-pressed="false">音效關閉</button>
+      <button class="control" id="debug" type="button" aria-pressed="false">顯示熱區</button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage" data-room="cabin" data-phase="ready" role="region" aria-label="雪夜小木屋" tabindex="-1">
+    <section class="layer cabin" id="cabin" aria-label="小木屋場景">
+      <img class="backdrop" src="./圖片/小木屋.jpeg" width="2688" height="1512" alt="雪夜木屋的手繪水彩插畫，窗外可見雪林與木橋，室內有床與木櫃。" draggable="false">
+      <div class="snow" id="snow" aria-hidden="true"></div>
+      <span class="firefly-glow" aria-hidden="true"></span>
+      <div id="cabin-objects"></div>
+      <div class="hint" id="hint" aria-hidden="true"><strong class="hint-name" id="hint-name"></strong><span id="hint-copy"></span></div>
+    </section>
+    <section class="layer ward" id="ward" aria-label="醫院病房場景" inert aria-hidden="true">
+      <!-- 醫院背景可在下方 WARD_BACKGROUND 設定，未提供時使用這張 SVG。 -->
+      <svg class="ward-placeholder" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e9eff0"/><stop offset="1" stop-color="#afc3cb"/></linearGradient>
+ <linearGradient id="day" x2="0" y2="1"><stop stop-color="#adcad9"/><stop offset="1" stop-color="#f4f6ee"/></linearGradient>
+ <linearGradient id="linen" x2="0" y2="1"><stop stop-color="#f5f8f6"/><stop offset="1" stop-color="#afc6d1"/></linearGradient>
+</defs>
+<path d="M0 0h1440v652H0Z" fill="url(#wall)"/><path d="M0 652h1440v248H0Z" fill="#a8bdc6"/><path d="M0 633h1440v20H0Z" fill="#91a9b4"/>
+<path d="M0 738h1440M0 828h1440M455 652 320 900m650-248 150 248" stroke="#8da6b1" fill="none" opacity=".65"/>
+<rect x="499" y="300" width="442" height="294" rx="25" fill="#87a3b1"/>
+<rect x="512" y="314" width="416" height="267" rx="17" fill="url(#day)"/>
+<path d="M516 510q112-43 225 0t183-12v82H516Z" fill="#c9d9dc"/><path d="M516 542q128-35 218 0t190-8v46H516Z" fill="#e9eeee"/>
+<path d="M719 315v270m-205-151h414" stroke="#eef3f2" stroke-width="9"/><path d="M490 578h462v17H490Z" fill="#e8f0ef"/>
+<path d="M444 291h552" stroke="#9aadb5" stroke-width="5" stroke-linecap="round"/>
+<path d="M458 294q34 11 65 0v285q-33-12-65 6zm459 0q33 12 66 0v293q-34-16-66-7z" fill="#e9eeec" opacity=".86"/>
+<path d="M473 303v263m29-265v259m437-264v265m23-264v271" stroke="#c5d3d5" opacity=".65" fill="none"/>
+<path d="M0 530h272v102H0z" fill="#c9d9de"/><path d="M0 522h285v15H0z" fill="#e3e9e9"/><path d="M39 626v43m191-43v43M38 573h187" stroke="#8ba5b0" fill="none" stroke-width="5"/><rect x="1135" y="392" width="145" height="88" rx="14" fill="#e4ebeb" stroke="#a8bac0" stroke-width="3"/><path d="M1156 437h102" stroke="#aabec5" stroke-width="4"/><circle cx="1171" cy="418" r="4" fill="#83a5a4"/>
+<path d="M227 900 390 744q33-34 103-34h453q69 0 105 34l162 156Z" fill="url(#linen)" stroke="#dbe7ea" stroke-width="5"/>
+<path d="M341 803q123-41 251-17t263-2q112-16 245 21M285 870q129-30 264-16t331-3q135-13 275 17" stroke="#8eabb9" stroke-width="2" opacity=".45" fill="none"/>
+<path d="M0 826q120 3 188 74H0Zm1440 0q-120 3-188 74h188Z" fill="#829faa"/>
+</svg>
+      <img class="backdrop" id="ward-background" alt="安靜的醫院病房" draggable="false" hidden>
+      <div id="ward-objects"></div>
+    </section>
+  </div>
+
+  <footer class="rail">
+    <div class="rail-reading">
+      <span class="chapter" id="chapter">第一幕・雪夜小木屋</span>
+      <p id="instruction">探索畫中的五件物品後，便會進入下一幕。</p>
+    </div>
+    <div class="progress" id="progress">
+      <div class="marks" aria-hidden="true" id="marks"></div>
+      <span class="sr-only">已探索</span><span id="count">0 / 5</span>
+    </div>
+    <button class="control" id="return" type="button" hidden>回到小木屋</button>
+  </footer>
+  <div class="sr-only" id="announcement" role="status" aria-atomic="true"></div>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <button class="close" type="button" aria-label="關閉">×</button>
+    <h2 id="detail-title"></h2>
+    <p id="detail-subtitle"></p>
+    <!-- TODO: 在此填入完整故事與介紹。請修改 ITEMS_DATA 對應的 ward.story。 -->
+    <p class="dialog-story" id="detail-story"></p>
+  </dialog>
+</main>
+
+<script>
+const WARD_BACKGROUND = './圖片/病房.jpeg'; // 可換成 './圖片/醫院病房.jpeg'，建議使用 16:9 圖片。
+const DEBUG_BY_DEFAULT = false;
+
+const ITEMS_DATA = [
+  // rect 使用原圖左上角為原點，依序是 left、top、width、height，單位皆為百分比。
+  // 點擊頁面右上的「顯示熱區」可核對位置。ward.rect 可單獨調整醫院場景的熱區。
+  {
+    name: '雪球', hint: '白衣老人送的雪球', rect: [12.1, 57.6, 6.2, 18], light: '189 225 255',
+    ward: { name: '凍晶粉劑玻璃瓶', type: '標靶藥物', rect: [12.3, 57.8, 6, 17.7], story: '這一頁留給那只小玻璃瓶。等故事寫好，可以從第一次看見它的那一刻說起。\n\n在這裡填入完整故事與物品介紹，可分成數段。' }
+  },
+  {
+    name: '橋梁', hint: '老人似乎是從這裡走過來的?', rect: [19.1, 37.1, 28.2, 17.5], light: '195 228 255',
+    ward: { name: '靜脈注射針', type: '點滴管路', rect: [4.2, 33.5, 5.6, 27], story: '這一頁留給那條細細的管路。等故事寫好，可以從有人在床邊伸出手的那一刻說起。\n\n在這裡填入完整故事與物品介紹，可分成數段。' }
+  },
+  {
+    name: '電燈開關', hint: '休息一下吧', rect: [23.7, 63.5, 12.4, 14.1], light: '255 195 111',
+    ward: { name: '類固醇', type: '前驅用藥', rect: [23.1, 62.6, 12.2, 15.6], story: '這一頁留給那些等待的時刻。等故事寫好，可以慢慢說說那天的聲音和心情。\n\n在這裡填入完整故事與物品介紹，可分成數段。' }
+  },
+  {
+    name: '毛毯', hint: '可以讓人放鬆的毛毯', rect: [78.6, 48.2, 18.3, 19], light: '255 211 146',
+    ward: { name: '解熱鎮痛藥', type: '止痛退燒藥', rect: [79.8, 48, 16.2, 14.1], story: '這一頁留給那一點像毛毯般的溫暖。等故事寫好，可以記下當時如何安頓自己的感受。\n\n在這裡填入完整故事與物品介紹，可分成數段。' }
+  },
+  {
+    name: '螢火蟲', hint: '一個莫名令人安心的小傢伙', rect: [61.9, 78.4, 6.5, 10.3], light: '255 222 120',
+    ward: { name: '心律偵測夾', type: '血氧／脈搏夾', rect: [56.8, 79.8, 6.9, 8.1], story: '這一頁留給落在指尖的那點光。等故事寫好，可以記下自己如何數著一下一下的心跳。\n\n在這裡填入完整故事與物品介紹，可分成數段。' }
+  }
+];
+
+// 順序對應 ITEMS_DATA，使用院內佔位場景的內嵌 SVG 圖示。
+const wardIcons = [
+  '<ellipse cx="80" cy="101" rx="34" ry="7" fill="#71909e" opacity=".4"/><path d="M65 35h30v15q15 8 15 22v24q0 7-8 7H58q-8 0-8-7V72q0-14 15-22Z" fill="#e9f3f3" fill-opacity=".9" stroke="#7394a2" stroke-width="2"/><path d="M55 86q25-7 50 0v12H55Z" fill="#fffdf2"/><rect x="61" y="23" width="38" height="17" rx="4" fill="#7c9dab" stroke="#5b7987" stroke-width="2"/><path d="M68 26v10m8-10v10m8-10v10m8-10v10" stroke="#b0c5cb"/><path d="M57 65h46v19H57z" fill="#a8c6c4"/><path d="M66 72h29m-29 5h19" stroke="#fafafa" stroke-width="2"/>',
+  '<path d="M25 84q0-30 26-28t30 29q4 16 27 12t23-25q0-18-19-19" stroke="#527c8c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M25 84q0-30 26-28t30 29q4 16 27 12t23-25q0-18-19-19" stroke="#d9eef0" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(14 93 51)"><path d="M54 47h27v7H54z" fill="#d7e7e9" stroke="#7395a4"/><path d="M74 45h21v12H74Z" fill="#87b2a9" stroke="#597f7c"/><rect x="94" y="44" width="25" height="14" rx="4" fill="#dbe9ea" stroke="#7395a4"/><path d="M52 50H34" stroke="#e8f4f3" stroke-width="3" stroke-linecap="round"/></g>',
+  '<g transform="rotate(13 80 62)"><path d="M70 31h20v22l7 8v37q0 6-6 6H69q-6 0-6-6V61l7-8Z" fill="#eff5f1" fill-opacity=".85" stroke="#7392a0" stroke-width="2"/><path d="M69 32v-9h22v9z" fill="#6f9291" stroke="#527576"/><path d="M67 72h26v20H67z" fill="#b9ceca"/><path d="M73 79h14m-14 6h10" stroke="#f9fcf8" stroke-width="2"/><path d="M67 96h25" stroke="#a5c2c5"/></g>',
+  '<g transform="rotate(-18 80 60)"><rect x="34" y="31" width="94" height="64" rx="10" fill="#d7e5e8" stroke="#7797a5" stroke-width="2"/><path d="M40 40h82m-82 46h82" stroke="#99b0ba" stroke-dasharray="3 3"/><g fill="#fcfbef" stroke="#a1b4b9" stroke-width="2"><ellipse cx="54" cy="52" rx="10" ry="8"/><ellipse cx="81" cy="52" rx="10" ry="8"/><ellipse cx="108" cy="52" rx="10" ry="8"/><ellipse cx="54" cy="74" rx="10" ry="8"/><ellipse cx="81" cy="74" rx="10" ry="8"/><ellipse cx="108" cy="74" rx="10" ry="8"/></g></g>',
+  '<g transform="rotate(-11 80 64)"><path d="M32 65h95q0 24-22 29H52q-19-5-20-29Z" fill="#7696a5" stroke="#577b8e" stroke-width="2"/><path d="M32 65q0-23 22-29h52q17 1 21 14l-9 21H42Z" fill="#edf5f3" stroke="#7897a3" stroke-width="2"/><rect x="53" y="43" width="51" height="22" rx="6" fill="#3f626f"/><path d="M59 54h9l3-5 4 10 5-6h14" fill="none" stroke="#bfe4d5" stroke-width="2" stroke-linejoin="round"/><path d="M41 75h68l-8 8H55Z" fill="#3f626f"/><circle cx="115" cy="56" r="3" fill="#96bdb7"/></g>'
+];
+
+const TIMING = { pause: 1100, fadeOut: 1500, blank: 400, fadeIn: 1350 };
+const PHASE = { ready: 'ready', pause: 'pause', leaving: 'leaving', blank: 'blank', entering: 'entering' };
+const ROOMS = {
+  cabin: { title: '第一幕・雪夜小木屋', label: '雪夜小木屋', instruction: '探索畫中的五件物品後，便會進入下一幕。' },
+  ward: { title: '第二幕・安靜的病房', label: '安靜的病房', instruction: '點擊身邊的物品，看看它們原來的樣子。' }
+};
+const byId = id => document.getElementById(id);
+const stage = byId('stage');
+const detail = byId('detail');
+const hint = byId('hint');
+const returnButton = byId('return');
+const soundButton = byId('sound');
+const debugButton = byId('debug');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const visited = { cabin: new Set(), ward: new Set() };
+let room = 'cabin';
+let phase = PHASE.ready;
+let hintTimer;
+let openWardItem = null;
+
+stage.style.setProperty('--fade-out', TIMING.fadeOut + 'ms');
+stage.style.setProperty('--fade-in', TIMING.fadeIn + 'ms');
+
+function renderProgress() {
+  const marks = byId('marks');
+  const seen = visited[room];
+  marks.replaceChildren();
+  ITEMS_DATA.forEach((_, index) => {
+    const mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.toggleAttribute('data-seen', seen.has(index));
+    marks.append(mark);
+  });
+  byId('count').textContent = seen.size + ' / ' + ITEMS_DATA.length;
+  if (room === 'ward' && seen.size === ITEMS_DATA.length) {
+    byId('instruction').textContent = '那些小小的陪伴，一直都在。';
+  }
+}
+
+function markSeen(scene, index) {
+  visited[scene].add(index);
+  byId(scene + '-item-' + index).setAttribute('data-seen', '');
+  renderProgress();
+}
+
+function renderRoom() {
+  const copy = ROOMS[room];
+  stage.dataset.room = room;
+  stage.setAttribute('aria-label', copy.label);
+  byId('chapter').textContent = copy.title;
+  byId('instruction').textContent = copy.instruction;
+  renderProgress();
+  syncInteraction();
+}
+
+function syncInteraction() {
+  const ready = phase === PHASE.ready;
+  for (const scene of Object.keys(ROOMS)) {
+    const active = scene === room && ready;
+    const layer = byId(scene);
+    layer.inert = !active;
+    layer.setAttribute('aria-hidden', String(!active));
+  }
+  returnButton.hidden = room !== 'ward' || !ready;
+}
+
+function setPhase(next) {
+  phase = next;
+  stage.dataset.phase = next;
+  syncInteraction();
+}
+
+function makeHotspots(scene) {
+  const group = byId(scene + '-objects');
+  const cabin = scene === 'cabin';
+  ITEMS_DATA.forEach((item, index) => {
+    const data = cabin ? item : item.ward;
+    const button = document.createElement('button');
+    button.className = 'hotspot';
+    button.type = 'button';
+    button.id = scene + '-item-' + index;
+    button.setAttribute('aria-label', data.name);
+    const [left, top, width, height] = data.rect;
+    Object.assign(button.style, { left: left + '%', top: top + '%', width: width + '%', height: height + '%' });
+    button.style.setProperty('--light', cabin ? item.light : '217 247 255');
+    if (!cabin) {
+      button.innerHTML = `<svg viewBox="0 0 160 118" aria-hidden="true">${wardIcons[index]}</svg>`;
+      button.setAttribute('aria-haspopup', 'dialog');
+    }
+    const label = document.createElement('span');
+    label.className = 'debug-label';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = data.name;
+    button.append(label);
+
+    button.addEventListener('click', () => {
+      if (phase !== PHASE.ready || room !== scene) return;
+      if (cabin) {
+        pulse(item);
+        showHint(item);
+        markSeen('cabin', index);
+        chime(392 + index * 37);
+        if (visited.cabin.size === ITEMS_DATA.length) changeScene('ward');
+      } else {
+        showWardItem(index);
+      }
+    });
+    group.append(button);
+  });
+}
+
+function pulse(item) {
+  const [left, top, width, height] = item.rect;
+  const burst = document.createElement('span');
+  burst.className = 'burst';
+  burst.setAttribute('aria-hidden', 'true');
+  burst.style.left = left + width / 2 + '%';
+  burst.style.top = top + height / 2 + '%';
+  burst.style.setProperty('--light', item.light);
+  burst.style.setProperty('--burst-size', Math.max(width, 9) + '%');
+  byId('cabin').append(burst);
+  burst.addEventListener('animationend', () => burst.remove(), { once: true });
+}
+
+function showHint(item) {
+  clearTimeout(hintTimer);
+  const [left, top, width] = item.rect;
+  hint.style.setProperty('--tip-x', left + width / 2 + '%');
+  hint.style.setProperty('--tip-y', top + '%');
+  byId('hint-name').textContent = item.name;
+  byId('hint-copy').textContent = item.hint;
+  hint.setAttribute('data-visible', '');
+  byId('announcement').textContent = item.name + '，' + item.hint;
+  hintTimer = setTimeout(hideHint, 3500);
+}
+
+function hideHint() {
+  clearTimeout(hintTimer);
+  hint.removeAttribute('data-visible');
+  byId('announcement').textContent = '';
+}
+
+document.addEventListener('click', event => {
+  if (room === 'cabin' && phase === PHASE.ready && !event.target.closest('.hotspot')) hideHint();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && room === 'cabin' && phase === PHASE.ready) hideHint();
+});
+
+const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+async function changeScene(destination) {
+  if (phase !== PHASE.ready || room === destination) return;
+  const reduced = motion.matches;
+  if (destination === 'ward') {
+    setPhase(PHASE.pause);
+    setAudioLevel(0, TIMING.pause / 1000);
+    await wait(TIMING.pause);
+  }
+  hideHint();
+  setPhase(PHASE.leaving);
+  await wait(reduced ? 0 : TIMING.fadeOut);
+  setPhase(PHASE.blank);
+  room = destination;
+  visited[room].clear();
+  byId(room).querySelectorAll('.hotspot[data-seen]').forEach(button => button.removeAttribute('data-seen'));
+  renderRoom();
+  await wait(reduced ? 0 : TIMING.blank);
+  setPhase(PHASE.entering);
+  await wait(reduced ? 0 : TIMING.fadeIn);
+  setPhase(PHASE.ready);
+  setAudioLevel(1, .55);
+  if (document.activeElement === document.body || stage.contains(document.activeElement)) {
+    stage.focus({ preventScroll: true });
+  }
+  byId('announcement').textContent = ROOMS[room].title;
+}
+returnButton.addEventListener('click', () => changeScene('cabin'));
+
+function showWardItem(index) {
+  const item = ITEMS_DATA[index];
+  openWardItem = index;
+  byId('detail-title').textContent = item.ward.name;
+  byId('detail-subtitle').textContent = item.name + ' ・ ' + item.ward.type;
+  byId('detail-story').textContent = item.ward.story;
+  detail.showModal();
+  chime(440 + index * 32);
+}
+
+detail.querySelector('.close').addEventListener('click', () => detail.close());
+detail.addEventListener('close', () => {
+  if (openWardItem === null) return;
+  markSeen('ward', openWardItem);
+  openWardItem = null;
+});
+function isOutsideDetail(event) {
+  const bounds = detail.getBoundingClientRect();
+  return event.target === detail && (
+    event.clientX < bounds.left || event.clientX > bounds.right ||
+    event.clientY < bounds.top || event.clientY > bounds.bottom
+  );
+}
+let pressedOutside = false;
+detail.addEventListener('pointerdown', event => { pressedOutside = isOutsideDetail(event); });
+detail.addEventListener('click', event => {
+  if (pressedOutside && isOutsideDetail(event)) detail.close();
+  pressedOutside = false;
+});
+
+function setDebug(enabled) {
+  stage.toggleAttribute('data-debug', enabled);
+  debugButton.setAttribute('aria-pressed', String(enabled));
+}
+debugButton.addEventListener('click', () => setDebug(!stage.hasAttribute('data-debug')));
+
+let audio;
+let volume;
+let soundEnabled = false;
+
+function setAudioLevel(level, seconds) {
+  if (!volume) return;
+  const time = audio.currentTime;
+  volume.gain.cancelScheduledValues(time);
+  volume.gain.setValueAtTime(volume.gain.value, time);
+  volume.gain.linearRampToValueAtTime(soundEnabled ? level : 0, time + seconds);
+}
+
+function chime(frequency) {
+  if (!soundEnabled || audio.state !== 'running') return;
+  const time = audio.currentTime;
+  [1, 1.5].forEach((ratio, index) => {
+    const start = time + index * .045;
+    const oscillator = audio.createOscillator();
+    const envelope = audio.createGain();
+    oscillator.frequency.value = frequency * ratio;
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(.028 / (index + 1), start + .04);
+    envelope.gain.exponentialRampToValueAtTime(.0001, start + .65);
+    oscillator.connect(envelope).connect(volume);
+    oscillator.start(start);
+    oscillator.stop(start + .67);
+  });
+}
+
+soundButton.addEventListener('click', async () => {
+  if (soundEnabled) {
+    soundEnabled = false;
+    setAudioLevel(0, .15);
+  } else {
+    try {
+      soundButton.disabled = true;
+      if (!audio) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        audio = new Audio();
+        volume = audio.createGain();
+        volume.gain.value = 0;
+        volume.connect(audio.destination);
+      }
+      await audio.resume();
+      soundEnabled = true;
+      setAudioLevel(phase === PHASE.ready ? 1 : 0, .1);
+      if (phase === PHASE.ready) chime(523.25);
+    } catch {
+      soundButton.textContent = '音效無法播放';
+      return;
+    } finally {
+      soundButton.disabled = false;
+    }
+  }
+  soundButton.textContent = soundEnabled ? '音效開啟' : '音效關閉';
+  soundButton.setAttribute('aria-pressed', String(soundEnabled));
+});
+
+function prepareWardBackground() {
+  if (!WARD_BACKGROUND) return;
+  const background = byId('ward-background');
+  background.addEventListener('load', () => {
+    background.hidden = false;
+    byId('ward').setAttribute('data-custom', '');
+  }, { once: true });
+  background.src = WARD_BACKGROUND;
+}
+
+function addSnow() {
+  for (let index = 0; index < 18; index++) {
+    const flake = document.createElement('span');
+    flake.className = 'flake';
+    const duration = 11 + (index % 7) * 1.8;
+    flake.style.cssText = `left:${12 + (index * 13.7) % 35}%;top:${7 + (index * 8.9) % 47}%;--size:${1.4 + index % 3 * .65}px;--fall:${duration}s;--offset:-${index * 3.1 % duration}s`;
+    byId('snow').append(flake);
+  }
+}
+
+makeHotspots('cabin');
+makeHotspots('ward');
+addSnow();
+prepareWardBackground();
+setDebug(DEBUG_BY_DEFAULT);
+renderRoom();
+</script>
+</body>
+</html>
