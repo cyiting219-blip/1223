@@ -87,7 +87,7 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
 .intro[data-whiteout] .white-veil { opacity: 1; }
 .intro[data-leaving] { opacity: 0; pointer-events: none; }
 
-/* ===== 雲層過場文字畫面 ===== */
+/* ===== 雲層過場文字畫面（預先鋪在開始畫面下方，避免轉場閃現病房） ===== */
 .prologue {
   position: fixed;
   inset: 0;
@@ -96,12 +96,7 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   place-items: center;
   padding: clamp(1.25rem, 4vw, 3rem);
   background: #eef4f8;
-  opacity: 0;
-  pointer-events: none;
-}
-.prologue[data-active] {
   opacity: 1;
-  pointer-events: auto;
 }
 .prologue[data-leaving] {
   opacity: 0;
@@ -159,7 +154,7 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   transform: translateY(-2px);
 }
 
-/* ===== 病房 ===== */
+/* ===== 病房（點擊「進入病房」前完全隱藏，避免轉場時閃現） ===== */
 .exhibit {
   width: min(calc(100% - 2.5rem), 90rem, max(46rem, calc((100svh - 10rem) * 1.77778)));
   margin: 0 auto;
@@ -169,6 +164,12 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   justify-content: center;
   gap: 1rem;
   padding-block: 1rem;
+  opacity: 0;
+  visibility: hidden;
+}
+.exhibit[data-active] {
+  opacity: 1;
+  visibility: visible;
 }
 .masthead, .rail, .controls, .marks { display: flex; align-items: center; }
 .masthead, .rail { justify-content: space-between; gap: 1rem; }
@@ -209,24 +210,17 @@ button.control {
   place-items: center;
   border: 0;
   padding: 0;
-  border-radius: 45%;
   background: transparent;
   color: #fff2d1;
+  outline: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.hotspot::before {
-  content: "";
-  position: absolute;
-  inset: -18%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgb(var(--light) / .55), rgb(var(--light) / .17) 48%, transparent 72%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .25s ease;
+.hotspot:focus,
+.hotspot:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
-.hotspot:focus-visible::before { opacity: 1; }
-@media (hover: hover) { .hotspot:hover::before { opacity: 1; } }
 @media (pointer: coarse) {
   .hotspot::after {
     content: "";
@@ -268,17 +262,6 @@ button.control {
 }
 
 .ward { background: #dce7e9; }
-.ward .hotspot svg {
-  position: absolute;
-  width: min(98%, 9rem);
-  height: 100%;
-  filter: drop-shadow(0 4px 3px #385b6940);
-  pointer-events: none;
-}
-.ward[data-custom] .hotspot svg { display: none; }
-.ward .hotspot:focus,
-.ward .hotspot:focus-visible { outline: none; }
-.ward:not([data-custom]) .hotspot[data-seen] svg { opacity: .78; }
 
 .rail { color: #e0cbb3; font-size: .85rem; flex-wrap: wrap; }
 .rail p { margin: 0; }
@@ -352,7 +335,7 @@ dialog p { line-height: 1.85; }
 
 <!-- 雲層過場文字畫面 -->
 <div class="prologue" id="prologue" aria-hidden="true" inert>
-  <img class="prologue-bg" src="./圖片/雲層.jpg" alt="" draggable="false">
+  <img class="prologue-bg" src="./圖片/雲層.jpg" alt="" loading="eager" decoding="sync" draggable="false">
   <div class="prologue-card">
     <p class="prologue-text">在此給大家分享一個冷知識，第一次在施打標靶時因為怕排斥反應所以需要施打約8小時，原本我打算躺在床上打遊戲，但因為遊戲太過刺激，才沒打兩場就因為心律過高被護士罵了一頓。於是接下來的7個小時我就只能對著天花板發呆，以下是我在發呆過程中對於在場所有物品的感想。</p>
     <button class="enter-button" id="enter-ward" type="button">進入病房</button>
@@ -543,11 +526,8 @@ function goToPrologue() {
   setTimeout(() => {
     prologue.inert = false;
     prologue.setAttribute('aria-hidden', 'false');
-    prologue.setAttribute('data-active', '');
-    requestAnimationFrame(() => {
-      intro.setAttribute('data-leaving', '');
-      setTimeout(() => { intro.remove(); }, 1500);
-    });
+    intro.setAttribute('data-leaving', '');
+    setTimeout(() => { intro.remove(); }, 1500);
   }, 1050);
 }
 
@@ -566,7 +546,9 @@ let enteredWard = false;
 byId('enter-ward').addEventListener('click', () => {
   if (enteredWard) return;
   enteredWard = true;
-  byId('game').inert = false;
+  const game = byId('game');
+  game.setAttribute('data-active', '');
+  game.inert = false;
   prologue.setAttribute('data-leaving', '');
   setTimeout(() => {
     prologue.remove();
@@ -599,9 +581,11 @@ function makeHotspots() {
     button.setAttribute('aria-haspopup', 'dialog');
     const [left, top, width, height] = item.rect;
     Object.assign(button.style, { left: left + '%', top: top + '%', width: width + '%', height: height + '%' });
-    button.style.setProperty('--light', '217 247 255');
-    button.innerHTML = `<svg viewBox="0 0 160 118" aria-hidden="true">${wardIcons[i]}</svg><span class="item-dot" aria-hidden="true"></span>`;
-    button.addEventListener('click', () => showItem(i));
+    button.innerHTML = '<span class="item-dot" aria-hidden="true"></span>';
+    button.addEventListener('click', () => {
+      button.blur();
+      showItem(i);
+    });
     group.append(button);
   });
 }
