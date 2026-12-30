@@ -1,10 +1,10 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211b17">
-<title>雪落在房間裡</title>
+<title>點滴備忘錄</title>
 <style>
 :root {
   color-scheme: dark;
@@ -22,9 +22,10 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
 .intro {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 120;
   background: #fff;
   overflow: hidden;
+  transition: opacity 1.4s ease;
 }
 .intro video {
   position: absolute;
@@ -40,33 +41,40 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
+  gap: 2.5rem;
   transition: opacity .8s ease;
 }
 .intro-ui h1 {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 4rem);
+  font-size: clamp(2.4rem, 6.5vw, 4.4rem);
   font-weight: 500;
-  letter-spacing: .25em;
+  letter-spacing: .28em;
+  padding-inline-start: .28em;
   color: #fff;
-  text-shadow: 0 2px 18px #3a5a7a88;
+  text-shadow: 0 3px 22px #3a5a7a99;
 }
 .start-button {
-  min-width: 10rem;
-  padding: .9rem 2.4rem;
-  border: 1px solid #ffffffcc;
+  min-width: clamp(13rem, 26vw, 17rem);
+  padding: 1.25rem 3.4rem;
+  padding-inline-start: calc(3.4rem + .38em);
+  border: 1.5px solid #ffffffdd;
   border-radius: 999px;
-  background: #ffffff40;
-  color: #2f4a63;
-  font-size: 1.2rem;
-  letter-spacing: .3em;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 30px #4a6c8a40;
-  transition: background .3s ease, transform .3s ease;
+  background: #ffffff52;
+  color: #243f58;
+  font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: .38em;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 34px #3c5d7a48;
+  transition: background .3s ease, transform .3s ease, box-shadow .3s ease;
   animation: float 3s ease-in-out infinite;
 }
-.start-button:hover { background: #ffffffaa; transform: scale(1.05); }
-@keyframes float { 50% { translate: 0 -6px; } }
+.start-button:hover {
+  background: #ffffffbf;
+  transform: scale(1.06);
+  box-shadow: 0 10px 40px #3c5d7a66;
+}
+@keyframes float { 50% { translate: 0 -7px; } }
 .intro[data-playing] .intro-ui { opacity: 0; pointer-events: none; }
 .white-veil {
   position: absolute;
@@ -77,7 +85,79 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   transition: opacity 1s ease;
 }
 .intro[data-whiteout] .white-veil { opacity: 1; }
-.intro[data-leaving] { opacity: 0; transition: opacity 1.8s ease; pointer-events: none; }
+.intro[data-leaving] { opacity: 0; pointer-events: none; }
+
+/* ===== 雲層過場文字畫面 ===== */
+.prologue {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: #eef4f8;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.3s ease;
+}
+.prologue[data-active] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.prologue[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+.prologue-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.prologue-card {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+  width: 100%;
+  padding: clamp(1.8rem, 4.5vw, 3rem) clamp(1.6rem, 4.5vw, 3.2rem);
+  border-radius: 1.25rem;
+  border: 1px solid #ffffffcc;
+  background: #ffffffc8;
+  color: #253847;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 55px #3b587033;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  text-align: left;
+}
+.prologue-text {
+  margin: 0;
+  font-size: clamp(1.02rem, 2.2vw, 1.25rem);
+  line-height: 2.05;
+  letter-spacing: .06em;
+  text-indent: 2em;
+}
+.enter-button {
+  min-width: 10.5rem;
+  padding: .85rem 2.4rem;
+  padding-inline-start: calc(2.4rem + .22em);
+  border: 1px solid #6e8fa888;
+  border-radius: 999px;
+  background: #2f4d66;
+  color: #f7fbff;
+  font-size: 1.05rem;
+  letter-spacing: .22em;
+  box-shadow: 0 6px 24px #2f4d6640;
+  transition: background .25s ease, transform .25s ease;
+}
+.enter-button:hover {
+  background: #3d6280;
+  transform: translateY(-2px);
+}
 
 /* ===== 病房 ===== */
 .exhibit {
@@ -158,23 +238,33 @@ button.control {
     transform: translate(-50%, -50%);
   }
 }
-.debug-label { display: none; }
-.stage[data-debug] .hotspot {
-  border-radius: 0;
-  outline: 2px dashed #b2f1ff;
-  outline-offset: -1px;
-  background: #4ae2ff24;
-}
-.stage[data-debug] .debug-label {
+
+/* 物品上方暖黃色提示小點，點擊後變灰色 */
+.item-dot {
   position: absolute;
-  inset: 0 auto auto 0;
-  display: block;
-  padding: 1px 4px;
-  background: #122d38;
-  color: white;
-  font: 600 clamp(.56rem, 1vw, .8rem) system-ui, sans-serif;
-  white-space: nowrap;
+  left: 50%;
+  top: -0.7rem;
+  width: clamp(11px, 1.2vw, 16px);
+  height: clamp(11px, 1.2vw, 16px);
+  border-radius: 50%;
+  background: #ffd466;
+  box-shadow: 0 0 10px #ffd466e0, 0 0 18px #ffbe3b88, 0 0 0 2px #fff9e6cc;
+  transform: translate(-50%, -50%);
   pointer-events: none;
+  transition: background-color .35s ease, box-shadow .35s ease, transform .25s ease;
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .92; }
+  50% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; }
+}
+.hotspot:hover .item-dot {
+  transform: translate(-50%, -50%) scale(1.28);
+}
+.hotspot[data-seen] .item-dot {
+  background: #98a2a8;
+  box-shadow: 0 0 4px #4a555c55, 0 0 0 2px #ffffff88;
+  animation: none;
 }
 
 .ward { background: #dce7e9; }
@@ -241,27 +331,38 @@ dialog p { line-height: 1.85; }
   .rail { font-size: .76rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hotspot::before, .start-button { transition: none !important; animation: none; }
+  .hotspot::before, .start-button, .item-dot { transition: none !important; animation: none; }
 }
 </style>
 </head>
 <body>
-<!-- 開始畫面：影片停在第一格（雲朵），按下開始後播放（無聲），變白後淡出到病房 -->
+<!-- 背景音樂：進入網站開始畫面後漸入，結束自動循環 -->
+<audio id="bgm" src="./音樂/背景音樂.mp3" loop preload="auto"></audio>
+
+<!-- 開始畫面：影片停在第一格（雲朵），按下開始後播放（無聲），變白後切換到雲層文字過場 -->
 <div class="intro" id="intro">
   <video id="intro-video" src="./動畫/開場動畫.mp4" muted playsinline preload="auto"></video>
   <div class="white-veil"></div>
   <div class="intro-ui">
-    <h1>雪落在房間裡</h1>
+    <h1>點滴備忘錄</h1>
     <button class="start-button" id="start" type="button">開始</button>
+  </div>
+</div>
+
+<!-- 雲層過場文字畫面 -->
+<div class="prologue" id="prologue" aria-hidden="true" inert>
+  <img class="prologue-bg" src="./圖片/雲層.jpg" alt="" draggable="false">
+  <div class="prologue-card">
+    <p class="prologue-text">在此給大家分享一個冷知識，第一次在施打標靶時因為怕排斥反應所以需要施打約8小時，原本我打算躺在床上打遊戲，但因為遊戲太過刺激，才沒打兩場就因為心律過高被護士罵了一頓。於是接下來的7個小時我就只能對著天花板發呆，以下是我在發呆過程中對於在場所有物品的感想。</p>
+    <button class="enter-button" id="enter-ward" type="button">進入病房</button>
   </div>
 </div>
 
 <main class="exhibit" id="game" inert>
   <header class="masthead">
-    <h1>雪落在房間裡</h1>
+    <h1>點滴備忘錄</h1>
     <div class="controls">
-      <button class="control" id="sound" type="button" aria-pressed="false">音效關閉</button>
-      <button class="control" id="debug" type="button" aria-pressed="false">顯示熱區</button>
+      <button class="control" id="sound" type="button" aria-pressed="true">音樂開啟</button>
     </div>
   </header>
 
@@ -305,8 +406,10 @@ dialog p { line-height: 1.85; }
 <script>
 const WARD_BACKGROUND = './圖片/病房.jpeg';
 const WHITE_BEFORE_END = 0.8; // 影片結束前幾秒開始蓋上白色，讓轉場更平順
+const BGM_TARGET_VOLUME = 0.55;
+const BGM_FADE_IN_MS = 3500;
 
-// rect：left、top、width、height（百分比）。按「顯示熱區」可核對位置。
+// rect：left、top、width、height（百分比）
 const ITEMS = [
   { name: '凍晶粉劑玻璃瓶', type: '標靶藥物', rect: [12.3, 57.8, 6, 17.7], story: '這一頁留給那只小玻璃瓶。等故事寫好，可以從第一次看見它的那一刻說起。\n\n在這裡填入完整故事與物品介紹，可分成數段。' },
   { name: '靜脈注射針', type: '點滴管路', rect: [4.2, 33.5, 5.6, 27], story: '這一頁留給那條細細的管路。等故事寫好，可以從有人在床邊伸出手的那一刻說起。\n\n在這裡填入完整故事與物品介紹，可分成數段。' },
@@ -327,35 +430,146 @@ const byId = id => document.getElementById(id);
 const stage = byId('stage');
 const detail = byId('detail');
 const visited = new Set();
-let openItem = null;
 
-/* ===== 開始畫面 ===== */
+/* ===== 背景音樂（漸入＋循環播放） ===== */
+const bgm = byId('bgm');
+const soundButton = byId('sound');
+let bgmEnabled = true;
+let bgmStarted = false;
+let fadeFrame = null;
+
+function fadeBgmTo(target, durationMs, onDone) {
+  if (fadeFrame) cancelAnimationFrame(fadeFrame);
+  const startVol = bgm.volume;
+  const startTime = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - startTime) / durationMs);
+    const eased = t * (2 - t);
+    bgm.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * eased));
+    if (t < 1) {
+      fadeFrame = requestAnimationFrame(step);
+    } else {
+      fadeFrame = null;
+      if (onDone) onDone();
+    }
+  }
+  fadeFrame = requestAnimationFrame(step);
+}
+
+function tryStartBgm() {
+  if (!bgmEnabled || bgmStarted) return;
+  bgm.loop = true;
+  bgm.volume = 0;
+  const promise = bgm.play();
+  if (promise !== undefined) {
+    promise.then(() => {
+      bgmStarted = true;
+      fadeBgmTo(BGM_TARGET_VOLUME, BGM_FADE_IN_MS);
+    }).catch(() => {
+      // 瀏覽器阻擋自動播放時，等待玩家首次互動後立刻漸入播放
+      const unlock = () => {
+        if (!bgmEnabled || bgmStarted) return;
+        bgm.volume = 0;
+        bgm.play().then(() => {
+          bgmStarted = true;
+          fadeBgmTo(BGM_TARGET_VOLUME, BGM_FADE_IN_MS);
+        }).catch(() => {});
+      };
+      window.addEventListener('pointerdown', unlock, { once: true });
+      window.addEventListener('keydown', unlock, { once: true });
+    });
+  }
+}
+
+tryStartBgm();
+
+/* 點擊物品的提示音（隨音樂開關同步） */
+let audio, volume;
+function chime(frequency) {
+  if (!bgmEnabled) return;
+  try {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      volume = audio.createGain();
+      volume.connect(audio.destination);
+    }
+    if (audio.state === 'suspended') audio.resume();
+    if (audio.state !== 'running') return;
+    const time = audio.currentTime;
+    [1, 1.5].forEach((ratio, index) => {
+      const start = time + index * .045;
+      const osc = audio.createOscillator();
+      const env = audio.createGain();
+      osc.frequency.value = frequency * ratio;
+      env.gain.setValueAtTime(.0001, start);
+      env.gain.exponentialRampToValueAtTime(.024 / (index + 1), start + .04);
+      env.gain.exponentialRampToValueAtTime(.0001, start + .65);
+      osc.connect(env).connect(volume);
+      osc.start(start);
+      osc.stop(start + .67);
+    });
+  } catch {}
+}
+
+soundButton.addEventListener('click', () => {
+  bgmEnabled = !bgmEnabled;
+  if (bgmEnabled) {
+    if (!bgmStarted) {
+      tryStartBgm();
+    } else {
+      bgm.play().then(() => fadeBgmTo(BGM_TARGET_VOLUME, 600)).catch(() => {});
+    }
+  } else {
+    fadeBgmTo(0, 400, () => { if (!bgmEnabled) bgm.pause(); });
+  }
+  soundButton.textContent = bgmEnabled ? '音樂開啟' : '音樂關閉';
+  soundButton.setAttribute('aria-pressed', String(bgmEnabled));
+});
+
+/* ===== 開始畫面 → 雲層過場文字 → 病房 ===== */
 const intro = byId('intro');
+const prologue = byId('prologue');
 const video = byId('intro-video');
-video.muted = true;          // 去掉動畫音效
+video.muted = true;
 video.volume = 0;
 video.addEventListener('loadeddata', () => { video.pause(); video.currentTime = 0; }, { once: true });
 
-let transitioned = false;
-function finishIntro() {
-  if (transitioned) return;
-  transitioned = true;
+let transitionedToPrologue = false;
+function goToPrologue() {
+  if (transitionedToPrologue) return;
+  transitionedToPrologue = true;
   intro.setAttribute('data-whiteout', '');
   setTimeout(() => {
-    byId('game').inert = false;
+    prologue.inert = false;
+    prologue.setAttribute('aria-hidden', 'false');
+    prologue.setAttribute('data-active', '');
     intro.setAttribute('data-leaving', '');
-    setTimeout(() => { intro.remove(); stage.focus({ preventScroll: true }); }, 1900);
-  }, 700);
+    setTimeout(() => { intro.remove(); }, 1500);
+  }, 750);
 }
+
 byId('start').addEventListener('click', () => {
+  tryStartBgm();
   intro.setAttribute('data-playing', '');
-  video.play().catch(finishIntro);
+  video.play().catch(goToPrologue);
 });
 video.addEventListener('timeupdate', () => {
-  if (video.duration && video.duration - video.currentTime <= WHITE_BEFORE_END) finishIntro();
+  if (video.duration && video.duration - video.currentTime <= WHITE_BEFORE_END) goToPrologue();
 });
-video.addEventListener('ended', finishIntro);
-video.addEventListener('error', () => { if (intro.hasAttribute('data-playing')) finishIntro(); });
+video.addEventListener('ended', goToPrologue);
+video.addEventListener('error', () => { if (intro.hasAttribute('data-playing')) goToPrologue(); });
+
+let enteredWard = false;
+byId('enter-ward').addEventListener('click', () => {
+  if (enteredWard) return;
+  enteredWard = true;
+  byId('game').inert = false;
+  prologue.setAttribute('data-leaving', '');
+  setTimeout(() => {
+    prologue.remove();
+    stage.focus({ preventScroll: true });
+  }, 1350);
+});
 
 /* ===== 病房 ===== */
 function renderProgress() {
@@ -383,7 +597,7 @@ function makeHotspots() {
     const [left, top, width, height] = item.rect;
     Object.assign(button.style, { left: left + '%', top: top + '%', width: width + '%', height: height + '%' });
     button.style.setProperty('--light', '217 247 255');
-    button.innerHTML = `<svg viewBox="0 0 160 118" aria-hidden="true">${wardIcons[i]}</svg><span class="debug-label" aria-hidden="true">${item.name}</span>`;
+    button.innerHTML = `<svg viewBox="0 0 160 118" aria-hidden="true">${wardIcons[i]}</svg><span class="item-dot" aria-hidden="true"></span>`;
     button.addEventListener('click', () => showItem(i));
     group.append(button);
   });
@@ -391,68 +605,21 @@ function makeHotspots() {
 
 function showItem(i) {
   const item = ITEMS[i];
-  openItem = i;
+  visited.add(i);
+  byId('ward-item-' + i).setAttribute('data-seen', '');
+  renderProgress();
   byId('detail-title').textContent = item.name;
   byId('detail-subtitle').textContent = item.type;
   byId('detail-story').textContent = item.story;
   detail.showModal();
   chime(440 + i * 32);
 }
+
 detail.querySelector('.close').addEventListener('click', () => detail.close());
-detail.addEventListener('close', () => {
-  if (openItem === null) return;
-  visited.add(openItem);
-  byId('ward-item-' + openItem).setAttribute('data-seen', '');
-  openItem = null;
-  renderProgress();
-});
 detail.addEventListener('click', e => {
   if (e.target !== detail) return;
   const b = detail.getBoundingClientRect();
   if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) detail.close();
-});
-
-const debugButton = byId('debug');
-debugButton.addEventListener('click', () => {
-  const on = !stage.hasAttribute('data-debug');
-  stage.toggleAttribute('data-debug', on);
-  debugButton.setAttribute('aria-pressed', String(on));
-});
-
-/* 點擊物品的提示音（遊戲內音效，可用按鈕開關） */
-let audio, volume, soundEnabled = false;
-const soundButton = byId('sound');
-function chime(frequency) {
-  if (!soundEnabled || audio.state !== 'running') return;
-  const time = audio.currentTime;
-  [1, 1.5].forEach((ratio, index) => {
-    const start = time + index * .045;
-    const osc = audio.createOscillator();
-    const env = audio.createGain();
-    osc.frequency.value = frequency * ratio;
-    env.gain.setValueAtTime(.0001, start);
-    env.gain.exponentialRampToValueAtTime(.028 / (index + 1), start + .04);
-    env.gain.exponentialRampToValueAtTime(.0001, start + .65);
-    osc.connect(env).connect(volume);
-    osc.start(start);
-    osc.stop(start + .67);
-  });
-}
-soundButton.addEventListener('click', async () => {
-  if (!soundEnabled) {
-    try {
-      if (!audio) {
-        audio = new (window.AudioContext || window.webkitAudioContext)();
-        volume = audio.createGain();
-        volume.connect(audio.destination);
-      }
-      await audio.resume();
-      soundEnabled = true;
-      chime(523.25);
-    } catch { soundButton.textContent = '音效無法播放'; return; }
-  } else soundEnabled = false;
-  soundButton.textContent = soundEnabled ? '音效開啟' : '音效關閉';
-  soundButton.setAttribute('aria-pressed', String(soundEnabled));
 });
 
 const bg = byId('ward-background');
