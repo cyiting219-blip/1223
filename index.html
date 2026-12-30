@@ -573,6 +573,7 @@ button.control {
           <p>對於這趟旅程我更多的是將其看做一個特別的體驗，並沒有過多的負面情緒。</p>
           <p>最後還是囉嗦一下，人類真的是一個很脆弱的東西，很多時候前一刻還好好的，眨眼間就可能碎掉了。希望各位能多陪陪自己在乎的人，活著的陪伴永遠比死後緬懷來的有意義</p>
         </div>
+        <button class="enter-button" id="restart" type="button">回到起點</button>
       </div>
     </div>
   </main>
@@ -750,6 +751,7 @@ outroVideo.muted = true;
 outroVideo.volume = 0;
 
 let transitionedToPrologue = false;
+let introHideTimer = null;
 function goToPrologue() {
   if (transitionedToPrologue) return;
   transitionedToPrologue = true;
@@ -758,7 +760,7 @@ function goToPrologue() {
     prologue.inert = false;
     prologue.setAttribute('aria-hidden', 'false');
     intro.setAttribute('data-leaving', '');
-    setTimeout(() => { intro.remove(); }, 1500);
+    introHideTimer = setTimeout(() => { intro.hidden = true; }, 1500);
   }, 1050);
 }
 
@@ -768,15 +770,20 @@ byId('start').addEventListener('click', () => {
     screen.orientation.lock('landscape').catch(() => {});
   }
   intro.setAttribute('data-playing', '');
+  video.currentTime = 0;
   video.play().catch(goToPrologue);
 });
 video.addEventListener('timeupdate', () => {
+  if (!intro.hasAttribute('data-playing')) return;
   if (video.duration && video.duration - video.currentTime <= WHITE_BEFORE_END) goToPrologue();
 });
-video.addEventListener('ended', goToPrologue);
+video.addEventListener('ended', () => {
+  if (intro.hasAttribute('data-playing')) goToPrologue();
+});
 video.addEventListener('error', () => { if (intro.hasAttribute('data-playing')) goToPrologue(); });
 
 let enteredWard = false;
+let prologueHideTimer = null;
 byId('enter-ward').addEventListener('click', () => {
   if (enteredWard) return;
   enteredWard = true;
@@ -787,8 +794,8 @@ byId('enter-ward').addEventListener('click', () => {
   game.setAttribute('data-active', '');
   game.inert = false;
   prologue.setAttribute('data-leaving', '');
-  setTimeout(() => {
-    prologue.remove();
+  prologueHideTimer = setTimeout(() => {
+    prologue.hidden = true;
     stage.focus({ preventScroll: true });
   }, 1350);
 });
@@ -856,6 +863,7 @@ document.addEventListener('keydown', e => {
 /* ===== 點擊窗戶上「離開」→ 播放開窗飛入雲層動畫 → 結尾雲層文字畫面 ===== */
 let leavingStarted = false;
 let epilogueShown = false;
+let outroHideTimer = null;
 
 function showEpilogue() {
   if (epilogueShown) return;
@@ -865,7 +873,7 @@ function showEpilogue() {
   epilogue.setAttribute('data-active', '');
   setTimeout(() => {
     outro.setAttribute('data-leaving', '');
-    setTimeout(() => { outro.remove(); }, 1200);
+    outroHideTimer = setTimeout(() => { outro.hidden = true; }, 1200);
   }, 150);
 }
 
@@ -884,8 +892,75 @@ leaveButton.addEventListener('click', () => {
   });
 });
 
-outroVideo.addEventListener('ended', showEpilogue);
+outroVideo.addEventListener('ended', () => {
+  if (leavingStarted) showEpilogue();
+});
 outroVideo.addEventListener('error', () => { if (leavingStarted) showEpilogue(); });
+
+/* ===== 結尾「回到起點」按鈕：平滑回到開始介面（音樂不中斷） ===== */
+let restarting = false;
+byId('restart').addEventListener('click', () => {
+  if (restarting) return;
+  restarting = true;
+  chime(523.25);
+
+  if (introHideTimer) clearTimeout(introHideTimer);
+  if (prologueHideTimer) clearTimeout(prologueHideTimer);
+  if (outroHideTimer) clearTimeout(outroHideTimer);
+
+  video.pause();
+  video.currentTime = 0;
+  intro.removeAttribute('data-playing');
+  intro.removeAttribute('data-whiteout');
+  intro.removeAttribute('data-leaving');
+  intro.style.opacity = '0';
+  intro.hidden = false;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      intro.style.opacity = '';
+    });
+  });
+
+  setTimeout(() => {
+    // 重置過場雲層頁
+    prologue.hidden = false;
+    prologue.removeAttribute('data-leaving');
+    prologue.inert = true;
+    prologue.setAttribute('aria-hidden', 'true');
+    byId('prologue-card').scrollTop = 0;
+
+    // 重置病房與物品探索狀態
+    const game = byId('game');
+    game.removeAttribute('data-active');
+    game.inert = true;
+    visited.clear();
+    document.querySelectorAll('.hotspot[data-seen]').forEach(btn => btn.removeAttribute('data-seen'));
+    renderProgress();
+    detail.hidden = true;
+    leaveButton.hidden = true;
+    byId('ward-objects').hidden = false;
+    byId('progress').hidden = false;
+
+    // 重置離開動畫與結尾畫面
+    outroVideo.pause();
+    outroVideo.currentTime = 0;
+    outro.hidden = true;
+    outro.removeAttribute('data-active');
+    outro.removeAttribute('data-leaving');
+
+    epilogue.removeAttribute('data-active');
+    epilogue.inert = true;
+    epilogue.setAttribute('aria-hidden', 'true');
+    byId('epilogue-card').scrollTop = 0;
+
+    transitionedToPrologue = false;
+    enteredWard = false;
+    leavingStarted = false;
+    epilogueShown = false;
+    restarting = false;
+  }, 1450);
+});
 
 makeHotspots();
 renderProgress();
