@@ -98,7 +98,6 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   background: #eef4f8;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1.3s ease;
 }
 .prologue[data-active] {
   opacity: 1;
@@ -107,6 +106,7 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
 .prologue[data-leaving] {
   opacity: 0;
   pointer-events: none;
+  transition: opacity 1.3s ease;
 }
 .prologue-bg {
   position: absolute;
@@ -276,7 +276,8 @@ button.control {
   pointer-events: none;
 }
 .ward[data-custom] .hotspot svg { display: none; }
-.ward .hotspot:focus-visible { outline: 2px solid #365866; outline-offset: 1px; }
+.ward .hotspot:focus,
+.ward .hotspot:focus-visible { outline: none; }
 .ward:not([data-custom]) .hotspot[data-seen] svg { opacity: .78; }
 
 .rail { color: #e0cbb3; font-size: .85rem; flex-wrap: wrap; }
@@ -411,11 +412,11 @@ const BGM_FADE_IN_MS = 3500;
 
 // rect：left、top、width、height（百分比）
 const ITEMS = [
-  { name: '凍晶粉劑玻璃瓶', type: '標靶藥物', rect: [12.3, 57.8, 6, 17.7], story: '這一頁留給那只小玻璃瓶。等故事寫好，可以從第一次看見它的那一刻說起。\n\n在這裡填入完整故事與物品介紹，可分成數段。' },
-  { name: '靜脈注射針', type: '點滴管路', rect: [4.2, 33.5, 5.6, 27], story: '這一頁留給那條細細的管路。等故事寫好，可以從有人在床邊伸出手的那一刻說起。\n\n在這裡填入完整故事與物品介紹，可分成數段。' },
-  { name: '類固醇', type: '前驅用藥', rect: [23.1, 62.6, 12.2, 15.6], story: '這一頁留給那些等待的時刻。等故事寫好，可以慢慢說說那天的聲音和心情。\n\n在這裡填入完整故事與物品介紹，可分成數段。' },
-  { name: '解熱鎮痛藥', type: '止痛退燒藥', rect: [79.8, 48, 16.2, 14.1], story: '這一頁留給那一點像毛毯般的溫暖。等故事寫好，可以記下當時如何安頓自己的感受。\n\n在這裡填入完整故事與物品介紹，可分成數段。' },
-  { name: '心律偵測夾', type: '血氧／脈搏夾', rect: [56.8, 79.8, 6.9, 8.1], story: '這一頁留給落在指尖的那點光。等故事寫好，可以記下自己如何數著一下一下的心跳。\n\n在這裡填入完整故事與物品介紹，可分成數段。' }
+  { name: '凍晶粉劑玻璃瓶', type: '標靶藥物', rect: [12.3, 57.8, 6, 17.7], story: '去年我有一位很好的叔叔因為癌症而去世，他的療程是從24年就開始了。我可以說是看著他走完了全部的過程。我印象很深刻，一個原本還算是微胖的人，僅用了不到一年時間就可以說是皮包骨了。當時的我看到不可謂不震驚，一種號稱是救人性命的藥物可以讓一個原本健健康康的人在短時間內被摧殘成這樣。\n\n在今年年初，我自己也算是有幸體驗到了這一過程。雖然不是甚麼嚴重癌症，但因為免疫方面的問題也是施打了類似的藥物。即便我使用的劑量以及次數都不算高，也是確確實實的感受到藥物對身體所產生的副作用。療程結束後的那三個月我是三天一小病五天一發燒的。' },
+  { name: '靜脈注射針', type: '點滴管路', rect: [4.2, 33.5, 5.6, 27], story: '撇開推著點滴架走來走去有點麻煩不談，讓我印象最深的其實是剛開始輸液的那一瞬間。當透明的藥水順著管子流下來、正式進入身體的時候，你會很清楚地感覺到一股涼意沿著手背慢慢往上爬，整條血管都變得涼涼的。那種感覺真的很特殊，平常根本不會意識到自己血管長在哪裡、往哪個方向走，但就在點滴流進去的那幾秒，它就像幫你的血管畫了一條的螢光線，讓你知道它流向哪。' },
+  { name: '類固醇', type: '前驅用藥', rect: [23.1, 62.6, 12.2, 15.6], story: '類固醇對我來說算是這趟療程裡最煩人的存在，因為它是需要長期服用的。最讓人崩潰的是初期劑量比較高的時候，這藥也不知道是怎麼運作的，明明讓我完全沒胃口、連飯都吃不下，偏偏體重計上的數字還是一直往上飆。這簡直是世界上最不公平的交易，如果是因為狂吃大餐變胖那我還認了，結果美食一口都沒享受到，人卻莫名其妙腫了一圈。又不能吃好吃的，又得眼睜睜看著自己變胖，那段時間每天都覺得真的很煩。' },
+  { name: '解熱鎮痛藥', type: '止痛退燒藥', rect: [79.8, 48, 16.2, 14.1], story: '提到止痛藥，我腦中第一個浮現的是叔叔後期幾乎已經吃到無藥可吃的狀態。那時候即便換成劑量最強的止痛藥，對他來說藥效也是微乎其微，看著其實挺無力的，原來這東西也不是萬能的。反觀輪到我自己進醫院施打藥物時，情況卻完全相反。整個療程中我根本沒出現什麼不舒服的副作用，身體好得很，但護理師還是照規定要我事前先吞止痛藥預防。當下真的覺得這步驟完全沒必要，不過就是走個流程，吃進肚子裡求個心安罷了。' },
+  { name: '心律偵測夾', type: '血氧／脈搏夾', rect: [56.8, 79.8, 6.9, 8.1], story: '我一直覺得手指上夾著的這個小東西根本是個間諜。每次它一響，不用幾秒鐘護理師就會衝進來關切，接著免不了就是一頓唸。說真的，要不是有這個傢伙整天在旁邊當抓耙子、出賣我的一舉一動，我在病房裡哪會平白無故被罵這麼多次，每次都真想偷偷把它拔掉。' }
 ];
 
 const wardIcons = [
@@ -543,9 +544,11 @@ function goToPrologue() {
     prologue.inert = false;
     prologue.setAttribute('aria-hidden', 'false');
     prologue.setAttribute('data-active', '');
-    intro.setAttribute('data-leaving', '');
-    setTimeout(() => { intro.remove(); }, 1500);
-  }, 750);
+    requestAnimationFrame(() => {
+      intro.setAttribute('data-leaving', '');
+      setTimeout(() => { intro.remove(); }, 1500);
+    });
+  }, 1050);
 }
 
 byId('start').addEventListener('click', () => {
