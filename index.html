@@ -2,25 +2,53 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#211b17">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dce7e9">
 <title>點滴備忘錄</title>
 <style>
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   color: #f6e9d9;
-  background: #211b17;
+  background: #dce7e9;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #dce7e9;
+}
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
+button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 3px; }
 [hidden] { display: none !important; }
+
+/* ===== 全視窗根容器（手機直向時自動打橫並填滿整個瀏覽器視窗） ===== */
+.app-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #dce7e9;
+}
+.app-root[data-rotated] {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 100vh;
+  height: 100vw;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
 
 /* ===== 開始畫面 ===== */
 .intro {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 120;
   background: #fff;
@@ -41,27 +69,29 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.5rem;
+  gap: clamp(1.2rem, 5vmin, 2.5rem);
+  padding: 1rem;
   transition: opacity .8s ease;
 }
 .intro-ui h1 {
   margin: 0;
-  font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+  font-size: clamp(2rem, 8.5vmin, 4.4rem);
   font-weight: 500;
   letter-spacing: .28em;
   padding-inline-start: .28em;
   color: #fff;
   text-shadow: 0 3px 22px #3a5a7a99;
+  text-align: center;
 }
 .start-button {
-  min-width: clamp(13rem, 26vw, 17rem);
-  padding: 1.25rem 3.4rem;
-  padding-inline-start: calc(3.4rem + .38em);
+  min-width: clamp(11.5rem, 34vmin, 17rem);
+  padding: clamp(.85rem, 2.8vmin, 1.25rem) clamp(2.4rem, 7vmin, 3.4rem);
+  padding-inline-start: calc(clamp(2.4rem, 7vmin, 3.4rem) + .38em);
   border: 1.5px solid #ffffffdd;
   border-radius: 999px;
-  background: #ffffff52;
+  background: #ffffff58;
   color: #243f58;
-  font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+  font-size: clamp(1.3rem, 4.2vmin, 1.85rem);
   font-weight: 500;
   letter-spacing: .38em;
   backdrop-filter: blur(10px);
@@ -70,11 +100,11 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   animation: float 3s ease-in-out infinite;
 }
 .start-button:hover {
-  background: #ffffffbf;
+  background: #ffffffc4;
   transform: scale(1.06);
   box-shadow: 0 10px 40px #3c5d7a66;
 }
-@keyframes float { 50% { translate: 0 -7px; } }
+@keyframes float { 50% { translate: 0 -6px; } }
 .intro[data-playing] .intro-ui { opacity: 0; pointer-events: none; }
 .white-veil {
   position: absolute;
@@ -89,12 +119,12 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
 
 /* ===== 雲層過場文字畫面（預先鋪在開始畫面下方，避免轉場閃現病房） ===== */
 .prologue {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 100;
   display: grid;
   place-items: center;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(.9rem, 3.5vmin, 3rem);
   background: #eef4f8;
   opacity: 1;
 }
@@ -114,37 +144,41 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
 .prologue-card {
   position: relative;
   z-index: 1;
-  max-width: 42rem;
+  max-width: min(43rem, 100%);
+  max-height: 100%;
   width: 100%;
-  padding: clamp(1.8rem, 4.5vw, 3rem) clamp(1.6rem, 4.5vw, 3.2rem);
-  border-radius: 1.25rem;
+  padding: clamp(1.1rem, 4.2vmin, 2.8rem) clamp(1.25rem, 4.8vmin, 3.2rem);
+  border-radius: 1.2rem;
   border: 1px solid #ffffffcc;
-  background: #ffffffc8;
+  background: #ffffffcf;
   color: #253847;
   backdrop-filter: blur(12px);
   box-shadow: 0 18px 55px #3b587033;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
+  gap: clamp(.95rem, 3.4vmin, 2rem);
   text-align: left;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .prologue-text {
   margin: 0;
-  font-size: clamp(1.02rem, 2.2vw, 1.25rem);
-  line-height: 2.05;
-  letter-spacing: .06em;
+  font-size: clamp(.96rem, 2.9vmin, 1.25rem);
+  line-height: 1.95;
+  letter-spacing: .05em;
   text-indent: 2em;
 }
 .enter-button {
-  min-width: 10.5rem;
-  padding: .85rem 2.4rem;
-  padding-inline-start: calc(2.4rem + .22em);
+  flex-shrink: 0;
+  min-width: 10rem;
+  padding: clamp(.65rem, 2vmin, .88rem) 2.3rem;
+  padding-inline-start: calc(2.3rem + .22em);
   border: 1px solid #6e8fa888;
   border-radius: 999px;
   background: #2f4d66;
   color: #f7fbff;
-  font-size: 1.05rem;
+  font-size: clamp(.98rem, 2.7vmin, 1.08rem);
   letter-spacing: .22em;
   box-shadow: 0 6px 24px #2f4d6640;
   transition: background .25s ease, transform .25s ease;
@@ -154,16 +188,13 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   transform: translateY(-2px);
 }
 
-/* ===== 病房（點擊「進入病房」前完全隱藏，避免轉場時閃現） ===== */
+/* ===== 病房全螢幕舞台（無黑框、填滿整個視窗） ===== */
 .exhibit {
-  width: min(calc(100% - 2.5rem), 90rem, max(46rem, calc((100svh - 10rem) * 1.77778)));
-  margin: 0 auto;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1rem;
-  padding-block: 1rem;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
 }
@@ -171,39 +202,90 @@ button:focus-visible { outline: 2px solid #f5dcae; outline-offset: 4px; }
   opacity: 1;
   visibility: visible;
 }
-.masthead, .rail, .controls, .marks { display: flex; align-items: center; }
-.masthead, .rail { justify-content: space-between; gap: 1rem; }
-.masthead h1 { margin: 0; font-size: clamp(1.4rem, 3.2vw, 2.2rem); font-weight: 500; letter-spacing: .13em; }
-.controls { flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
-button.control {
-  min-height: 2.5rem;
-  border: 1px solid #a88e705c;
-  border-radius: 999px;
-  padding: .4rem .85rem;
-  background: #3a2f27;
-  font-size: .8rem;
-}
-.control:hover, .control[aria-pressed="true"] { background: #503c2e; border-color: #d6ad7c; }
 
 .stage {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 16 / 9;
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  container-type: size;
   overflow: hidden;
-  background: #f1f4f2;
-  border-radius: .35rem;
-  box-shadow: 0 0 0 1px #cdbc9e44, 0 16px 55px #08060466;
+  background: #dce7e9;
+  outline: none;
 }
-.layer, .backdrop, .ward-placeholder {
+
+/* 等比例滿版畫布：同時包住背景圖與熱區，確保無黑邊且熱區精準對齊物品 */
+.ward-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, min(calc(100cqh * 16 / 9), calc(100cqw / 0.89)));
+  height: max(100cqh, calc(100cqw * 9 / 16));
+  transform: translate(-50%, -50%);
+}
+.backdrop, #ward-objects {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.layer .backdrop { display: block; object-fit: contain; }
-.backdrop, .ward-placeholder { pointer-events: none; }
+.backdrop {
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+}
 
+/* 右上角按鈕與右下角進度（浮於畫面上方、不被遮擋） */
+.floating-top-right {
+  position: absolute;
+  top: max(.85rem, calc(env(safe-area-inset-top, 0px) + .6rem));
+  right: max(1rem, calc(env(safe-area-inset-right, 0px) + .75rem));
+  z-index: 20;
+  display: flex;
+  gap: .5rem;
+}
+button.control {
+  min-height: 2.35rem;
+  border: 1px solid #ffffff45;
+  border-radius: 999px;
+  padding: .38rem .95rem;
+  background: #28221ecc;
+  color: #f9efe3;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px #00000033;
+  font-size: clamp(.78rem, 2.1vmin, .88rem);
+  letter-spacing: .06em;
+  transition: background .2s ease, border-color .2s ease;
+}
+.control:hover, .control[aria-pressed="true"] {
+  background: #3b3029dd;
+  border-color: #f0cfa4aa;
+}
+
+.floating-bottom-right {
+  position: absolute;
+  bottom: max(.85rem, calc(env(safe-area-inset-bottom, 0px) + .6rem));
+  right: max(1rem, calc(env(safe-area-inset-right, 0px) + .75rem));
+  z-index: 20;
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  padding: .4rem .9rem;
+  border-radius: 999px;
+  border: 1px solid #ffffff3d;
+  background: #28221ecc;
+  color: #f9efe3;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px #00000033;
+  font-size: clamp(.78rem, 2.1vmin, .88rem);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.marks { display: flex; align-items: center; gap: .42rem; }
+.mark { width: .42rem; height: .42rem; border-radius: 50%; border: 1px solid #e2c59f; }
+.mark[data-seen] { background: #ffd479; border-color: #ffd479; box-shadow: 0 0 7px #ffd894b0; }
+
+/* 物品熱區與上方暖黃色小點（點擊後變灰色，無外圍灰圈） */
 .hotspot {
   position: absolute;
   display: grid;
@@ -211,7 +293,6 @@ button.control {
   border: 0;
   padding: 0;
   background: transparent;
-  color: #fff2d1;
   outline: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -233,13 +314,12 @@ button.control {
   }
 }
 
-/* 物品上方暖黃色提示小點，點擊後變灰色 */
 .item-dot {
   position: absolute;
   left: 50%;
-  top: -0.7rem;
-  width: clamp(11px, 1.2vw, 16px);
-  height: clamp(11px, 1.2vw, 16px);
+  top: -0.65rem;
+  width: clamp(11px, 2vmin, 16px);
+  height: clamp(11px, 2vmin, 16px);
   border-radius: 50%;
   background: #ffd466;
   box-shadow: 0 0 10px #ffd466e0, 0 0 18px #ffbe3b88, 0 0 0 2px #fff9e6cc;
@@ -261,16 +341,6 @@ button.control {
   animation: none;
 }
 
-.ward { background: #dce7e9; }
-
-.rail { color: #e0cbb3; font-size: .85rem; flex-wrap: wrap; }
-.rail p { margin: 0; }
-.rail-reading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .85rem; }
-.chapter { color: #f0dbc2; }
-.marks { gap: .45rem; margin-inline-end: .15rem; }
-.mark { width: .38rem; height: .38rem; border-radius: 50%; border: 1px solid #d4b38b; }
-.mark[data-seen] { background: #f3cd8e; box-shadow: 0 0 7px #ffd894a0; }
-.progress { display: flex; gap: .45rem; align-items: center; font-variant-numeric: tabular-nums; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -280,140 +350,195 @@ button.control {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-dialog {
-  color-scheme: light;
-  color: #213b46;
-  width: min(32rem, calc(100% - 2rem));
-  max-height: calc(100svh - 2rem);
-  margin: auto;
-  border: 1px solid #b5c7cc;
-  border-radius: 1rem;
-  padding: clamp(1.35rem, 4vw, 2.45rem);
-  background: #f4f9f9f5;
-  box-shadow: 0 18px 65px #1f313c55;
+
+/* ===== 物品介紹彈窗（置於 app-root 內以支援手機橫向旋轉、放大字體與內部捲動） ===== */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(.85rem, 3.2vmin, 2rem);
+  background: #172a3885;
+  backdrop-filter: blur(3px);
 }
-dialog::backdrop { background: #172a3880; }
-dialog h2 { margin: 0 2.4rem .45rem 0; font-weight: 500; }
-dialog p { line-height: 1.85; }
-.dialog-story { white-space: pre-line; min-height: 8rem; border-top: 1px solid #b5c7cc; padding-top: 1rem; }
+.modal-card {
+  position: relative;
+  width: min(42rem, 100%);
+  max-height: min(35rem, 100%);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #b5c7cc;
+  border-radius: 1.05rem;
+  padding: clamp(1.15rem, 3.8vmin, 2.2rem) clamp(1.3rem, 4.4vmin, 2.5rem);
+  background: #f4f9f9f7;
+  color: #213b46;
+  box-shadow: 0 18px 65px #1f313c60;
+  overflow: hidden;
+}
+.modal-card h2 {
+  margin: 0 2.8rem .75rem 0;
+  font-size: clamp(1.45rem, 4.4vmin, 2.1rem);
+  font-weight: 600;
+  letter-spacing: .06em;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+.dialog-story {
+  margin: 0;
+  padding-top: .95rem;
+  padding-right: .45rem;
+  border-top: 1px solid #b5c7cc;
+  white-space: pre-line;
+  font-size: clamp(1.12rem, 3.2vmin, 1.36rem);
+  line-height: 1.95;
+  letter-spacing: .04em;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
 .close {
   position: absolute;
-  top: .7rem;
-  right: .7rem;
+  top: .8rem;
+  right: .8rem;
   border: 1px solid #a0b7bf;
   border-radius: 50%;
-  width: 2.3rem;
-  height: 2.3rem;
-  background: transparent;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.3rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  background: #ffffffaa;
+  color: #213b46;
 }
-@media (max-width: 580px) {
-  .exhibit { width: calc(100% - 1.25rem); gap: .8rem; }
-  .masthead { align-items: flex-start; }
-  .masthead h1 { letter-spacing: .06em; }
-  .controls { gap: .35rem; }
-  button.control { padding-inline: .55rem; min-height: 2.25rem; }
-  .rail { font-size: .76rem; }
-}
+.close:hover { background: #e3eff2; }
+.close:focus-visible { outline-color: #365866; }
+
 @media (prefers-reduced-motion: reduce) {
-  .hotspot::before, .start-button, .item-dot { transition: none !important; animation: none; }
+  .start-button, .item-dot { transition: none !important; animation: none; }
 }
 </style>
 </head>
 <body>
-<!-- 背景音樂：進入網站開始畫面後漸入，結束自動循環 -->
 <audio id="bgm" src="./音樂/背景音樂.mp3" loop preload="auto"></audio>
 
-<!-- 開始畫面：影片停在第一格（雲朵），按下開始後播放（無聲），變白後切換到雲層文字過場 -->
-<div class="intro" id="intro">
-  <video id="intro-video" src="./動畫/開場動畫.mp4" muted playsinline preload="auto"></video>
-  <div class="white-veil"></div>
-  <div class="intro-ui">
-    <h1>點滴備忘錄</h1>
-    <button class="start-button" id="start" type="button">開始</button>
+<div class="app-root" id="app-root">
+  <!-- 開始畫面：影片停在第一格（雲朵），按下開始後無聲播放 -->
+  <div class="intro" id="intro">
+    <video id="intro-video" src="./動畫/開場動畫.mp4" muted playsinline preload="auto"></video>
+    <div class="white-veil"></div>
+    <div class="intro-ui">
+      <h1>點滴備忘錄</h1>
+      <button class="start-button" id="start" type="button">開始</button>
+    </div>
   </div>
-</div>
 
-<!-- 雲層過場文字畫面 -->
-<div class="prologue" id="prologue" aria-hidden="true" inert>
-  <img class="prologue-bg" src="./圖片/雲層.jpg" alt="" loading="eager" decoding="sync" draggable="false">
-  <div class="prologue-card">
-    <p class="prologue-text">在此給大家分享一個冷知識，第一次在施打標靶時因為怕排斥反應所以需要施打約8小時，原本我打算躺在床上打遊戲，但因為遊戲太過刺激，才沒打兩場就因為心律過高被護士罵了一頓。於是接下來的7個小時我就只能對著天花板發呆，以下是我在發呆過程中對於在場所有物品的感想。</p>
-    <button class="enter-button" id="enter-ward" type="button">進入病房</button>
+  <!-- 雲層過場文字畫面 -->
+  <div class="prologue" id="prologue" aria-hidden="true" inert>
+    <img class="prologue-bg" src="./圖片/雲層.jpg" alt="" loading="eager" decoding="sync" draggable="false">
+    <div class="prologue-card">
+      <p class="prologue-text">在此給大家分享一個冷知識，第一次在施打標靶時因為怕排斥反應所以需要施打約8小時，原本我打算躺在床上打遊戲，但因為遊戲太過刺激，才沒打兩場就因為心律過高被護士罵了一頓。於是接下來的7個小時我就只能對著天花板發呆，以下是我在發呆過程中對於在場所有物品的感想。</p>
+      <button class="enter-button" id="enter-ward" type="button">進入病房</button>
+    </div>
   </div>
-</div>
 
-<main class="exhibit" id="game" inert>
-  <header class="masthead">
-    <h1>點滴備忘錄</h1>
-    <div class="controls">
+  <!-- 病房全螢幕遊戲介面 -->
+  <main class="exhibit" id="game" inert>
+    <div class="stage" id="stage" role="region" aria-label="病房場景" tabindex="-1">
+      <div class="ward-canvas" id="ward-canvas">
+        <img class="backdrop" id="ward-background" src="./圖片/病房.jpeg" alt="病房場景" draggable="false">
+        <div id="ward-objects"></div>
+      </div>
+    </div>
+
+    <!-- 右上角音樂按鈕 -->
+    <div class="floating-top-right">
       <button class="control" id="sound" type="button" aria-pressed="true">音樂開啟</button>
     </div>
-  </header>
 
-  <div class="stage" id="stage" role="region" aria-label="安靜的病房" tabindex="-1">
-    <section class="layer ward" id="ward" aria-label="醫院病房場景">
-      <svg class="ward-placeholder" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-<defs>
- <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e9eff0"/><stop offset="1" stop-color="#afc3cb"/></linearGradient>
- <linearGradient id="day" x2="0" y2="1"><stop stop-color="#adcad9"/><stop offset="1" stop-color="#f4f6ee"/></linearGradient>
- <linearGradient id="linen" x2="0" y2="1"><stop stop-color="#f5f8f6"/><stop offset="1" stop-color="#afc6d1"/></linearGradient>
-</defs>
-<path d="M0 0h1440v652H0Z" fill="url(#wall)"/><path d="M0 652h1440v248H0Z" fill="#a8bdc6"/><path d="M0 633h1440v20H0Z" fill="#91a9b4"/>
-<rect x="499" y="300" width="442" height="294" rx="25" fill="#87a3b1"/>
-<rect x="512" y="314" width="416" height="267" rx="17" fill="url(#day)"/>
-<path d="M227 900 390 744q33-34 103-34h453q69 0 105 34l162 156Z" fill="url(#linen)" stroke="#dbe7ea" stroke-width="5"/>
-</svg>
-      <img class="backdrop" id="ward-background" alt="安靜的醫院病房" draggable="false" hidden>
-      <div id="ward-objects"></div>
-    </section>
-  </div>
-
-  <footer class="rail">
-    <div class="rail-reading">
-      <span class="chapter" id="chapter">安靜的病房</span>
-      <p id="instruction">點擊身邊的物品，看看它們原來的樣子。</p>
-    </div>
-    <div class="progress">
+    <!-- 右下角探索進度 -->
+    <div class="floating-bottom-right" id="progress">
       <div class="marks" aria-hidden="true" id="marks"></div>
       <span class="sr-only">已探索</span><span id="count">0 / 5</span>
     </div>
-  </footer>
 
-  <dialog id="detail" aria-labelledby="detail-title">
-    <button class="close" type="button" aria-label="關閉">×</button>
-    <h2 id="detail-title"></h2>
-    <p id="detail-subtitle"></p>
-    <p class="dialog-story" id="detail-story"></p>
-  </dialog>
-</main>
+    <!-- 物品介紹視窗（無副標題、大字體、可捲動） -->
+    <div class="modal-backdrop" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+      <div class="modal-card">
+        <button class="close" id="detail-close" type="button" aria-label="關閉">×</button>
+        <h2 id="detail-title"></h2>
+        <p class="dialog-story" id="detail-story"></p>
+      </div>
+    </div>
+  </main>
+</div>
 
 <script>
-const WARD_BACKGROUND = './圖片/病房.jpeg';
-const WHITE_BEFORE_END = 0.8; // 影片結束前幾秒開始蓋上白色，讓轉場更平順
+const WHITE_BEFORE_END = 0.8;
 const BGM_TARGET_VOLUME = 0.55;
 const BGM_FADE_IN_MS = 3500;
+const IMG_RATIO = 2688 / 1512; // 16:9
 
 // rect：left、top、width、height（百分比）
 const ITEMS = [
-  { name: '凍晶粉劑玻璃瓶', type: '標靶藥物', rect: [12.3, 57.8, 6, 17.7], story: '去年我有一位很好的叔叔因為癌症而去世，他的療程是從24年就開始了。我可以說是看著他走完了全部的過程。我印象很深刻，一個原本還算是微胖的人，僅用了不到一年時間就可以說是皮包骨了。當時的我看到不可謂不震驚，一種號稱是救人性命的藥物可以讓一個原本健健康康的人在短時間內被摧殘成這樣。\n\n在今年年初，我自己也算是有幸體驗到了這一過程。雖然不是甚麼嚴重癌症，但因為免疫方面的問題也是施打了類似的藥物。即便我使用的劑量以及次數都不算高，也是確確實實的感受到藥物對身體所產生的副作用。療程結束後的那三個月我是三天一小病五天一發燒的。' },
-  { name: '靜脈注射針', type: '點滴管路', rect: [4.2, 33.5, 5.6, 27], story: '撇開推著點滴架走來走去有點麻煩不談，讓我印象最深的其實是剛開始輸液的那一瞬間。當透明的藥水順著管子流下來、正式進入身體的時候，你會很清楚地感覺到一股涼意沿著手背慢慢往上爬，整條血管都變得涼涼的。那種感覺真的很特殊，平常根本不會意識到自己血管長在哪裡、往哪個方向走，但就在點滴流進去的那幾秒，它就像幫你的血管畫了一條的螢光線，讓你知道它流向哪。' },
-  { name: '類固醇', type: '前驅用藥', rect: [23.1, 62.6, 12.2, 15.6], story: '類固醇對我來說算是這趟療程裡最煩人的存在，因為它是需要長期服用的。最讓人崩潰的是初期劑量比較高的時候，這藥也不知道是怎麼運作的，明明讓我完全沒胃口、連飯都吃不下，偏偏體重計上的數字還是一直往上飆。這簡直是世界上最不公平的交易，如果是因為狂吃大餐變胖那我還認了，結果美食一口都沒享受到，人卻莫名其妙腫了一圈。又不能吃好吃的，又得眼睜睜看著自己變胖，那段時間每天都覺得真的很煩。' },
-  { name: '解熱鎮痛藥', type: '止痛退燒藥', rect: [79.8, 48, 16.2, 14.1], story: '提到止痛藥，我腦中第一個浮現的是叔叔後期幾乎已經吃到無藥可吃的狀態。那時候即便換成劑量最強的止痛藥，對他來說藥效也是微乎其微，看著其實挺無力的，原來這東西也不是萬能的。反觀輪到我自己進醫院施打藥物時，情況卻完全相反。整個療程中我根本沒出現什麼不舒服的副作用，身體好得很，但護理師還是照規定要我事前先吞止痛藥預防。當下真的覺得這步驟完全沒必要，不過就是走個流程，吃進肚子裡求個心安罷了。' },
-  { name: '心律偵測夾', type: '血氧／脈搏夾', rect: [56.8, 79.8, 6.9, 8.1], story: '我一直覺得手指上夾著的這個小東西根本是個間諜。每次它一響，不用幾秒鐘護理師就會衝進來關切，接著免不了就是一頓唸。說真的，要不是有這個傢伙整天在旁邊當抓耙子、出賣我的一舉一動，我在病房裡哪會平白無故被罵這麼多次，每次都真想偷偷把它拔掉。' }
-];
-
-const wardIcons = [
-  '<ellipse cx="80" cy="101" rx="34" ry="7" fill="#71909e" opacity=".4"/><path d="M65 35h30v15q15 8 15 22v24q0 7-8 7H58q-8 0-8-7V72q0-14 15-22Z" fill="#e9f3f3" fill-opacity=".9" stroke="#7394a2" stroke-width="2"/><rect x="61" y="23" width="38" height="17" rx="4" fill="#7c9dab" stroke="#5b7987" stroke-width="2"/>',
-  '<path d="M25 84q0-30 26-28t30 29q4 16 27 12t23-25q0-18-19-19" stroke="#527c8c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M25 84q0-30 26-28t30 29q4 16 27 12t23-25q0-18-19-19" stroke="#d9eef0" stroke-width="3" fill="none" stroke-linecap="round"/>',
-  '<g transform="rotate(13 80 62)"><path d="M70 31h20v22l7 8v37q0 6-6 6H69q-6 0-6-6V61l7-8Z" fill="#eff5f1" fill-opacity=".85" stroke="#7392a0" stroke-width="2"/><path d="M69 32v-9h22v9z" fill="#6f9291" stroke="#527576"/></g>',
-  '<g transform="rotate(-18 80 60)"><rect x="34" y="31" width="94" height="64" rx="10" fill="#d7e5e8" stroke="#7797a5" stroke-width="2"/><g fill="#fcfbef" stroke="#a1b4b9" stroke-width="2"><ellipse cx="54" cy="52" rx="10" ry="8"/><ellipse cx="81" cy="52" rx="10" ry="8"/><ellipse cx="108" cy="52" rx="10" ry="8"/><ellipse cx="54" cy="74" rx="10" ry="8"/><ellipse cx="81" cy="74" rx="10" ry="8"/><ellipse cx="108" cy="74" rx="10" ry="8"/></g></g>',
-  '<g transform="rotate(-11 80 64)"><path d="M32 65h95q0 24-22 29H52q-19-5-20-29Z" fill="#7696a5" stroke="#577b8e" stroke-width="2"/><rect x="53" y="43" width="51" height="22" rx="6" fill="#3f626f"/><path d="M59 54h9l3-5 4 10 5-6h14" fill="none" stroke="#bfe4d5" stroke-width="2"/></g>'
+  { name: '凍晶粉劑玻璃瓶', rect: [12.3, 57.8, 6, 17.7], story: '去年我有一位很好的叔叔因為癌症而去世，他的療程是從24年就開始了。我可以說是看著他走完了全部的過程。我印象很深刻，一個原本還算是微胖的人，僅用了不到一年時間就可以說是皮包骨了。當時的我看到不可謂不震驚，一種號稱是救人性命的藥物可以讓一個原本健健康康的人在短時間內被摧殘成這樣。\n\n在今年年初，我自己也算是有幸體驗到了這一過程。雖然不是甚麼嚴重癌症，但因為免疫方面的問題也是施打了類似的藥物。即便我使用的劑量以及次數都不算高，也是確確實實的感受到藥物對身體所產生的副作用。療程結束後的那三個月我是三天一小病五天一發燒的。' },
+  { name: '點滴管路', rect: [4.2, 33.5, 5.6, 27], story: '撇開推著點滴架走來走去有點麻煩不談，讓我印象最深的其實是剛開始輸液的那一瞬間。當透明的藥水順著管子流下來、正式進入身體的時候，你會很清楚地感覺到一股涼意沿著手背慢慢往上爬，整條血管都變得涼涼的。那種感覺真的很特殊，平常根本不會意識到自己血管長在哪裡、往哪個方向走，但就在點滴流進去的那幾秒，它就像幫你的血管畫了一條的螢光線，讓你知道它流向哪。' },
+  { name: '類固醇', rect: [23.1, 62.6, 12.2, 15.6], story: '類固醇對我來說算是這趟療程裡最煩人的存在，因為它是需要長期服用的。最讓人崩潰的是初期劑量比較高的時候，這藥也不知道是怎麼運作的，明明讓我完全沒胃口、連飯都吃不下，偏偏體重計上的數字還是一直往上飆。這簡直是世界上最不公平的交易，如果是因為狂吃大餐變胖那我還認了，結果美食一口都沒享受到，人卻莫名其妙腫了一圈。又不能吃好吃的，又得眼睜睜看著自己變胖，那段時間每天都覺得真的很煩。' },
+  { name: '止痛藥', rect: [79.8, 48, 16.2, 14.1], story: '提到止痛藥，我腦中第一個浮現的是叔叔後期幾乎已經吃到無藥可吃的狀態。那時候即便換成劑量最強的止痛藥，對他來說藥效也是微乎其微，看著其實挺無力的，原來這東西也不是萬能的。反觀輪到我自己進醫院施打藥物時，情況卻完全相反。整個療程中我根本沒出現什麼不舒服的副作用，身體好得很，但護理師還是照規定要我事前先吞止痛藥預防。當下真的覺得這步驟完全沒必要，不過就是走個流程，吃進肚子裡求個心安罷了。' },
+  { name: '心律偵測夾', rect: [56.8, 79.8, 6.9, 8.1], story: '我一直覺得手指上夾著的這個小東西根本是個間諜。每次它一響，不用幾秒鐘護理師就會衝進來關切，接著免不了就是一頓唸。說真的，要不是有這個傢伙整天在旁邊當抓耙子、出賣我的一舉一動，我在病房裡哪會平白無故被罵這麼多次，每次都真想偷偷把它拔掉。' }
 ];
 
 const byId = id => document.getElementById(id);
+const appRoot = byId('app-root');
 const stage = byId('stage');
 const detail = byId('detail');
+const detailStory = byId('detail-story');
 const visited = new Set();
+let isRotatedMobile = false;
+
+/* ===== 視窗滿版與手機自動橫向計算 ===== */
+function isMobileBrowser() {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent)
+    || (navigator.maxTouchPoints > 1 && Math.min(window.innerWidth, window.innerHeight) <= 960)
+    || window.matchMedia('(pointer: coarse) and (max-width: 960px)').matches;
+}
+
+function syncViewport() {
+  isRotatedMobile = isMobileBrowser() && window.innerHeight > window.innerWidth;
+  appRoot.toggleAttribute('data-rotated', isRotatedMobile);
+}
+
+syncViewport();
+window.addEventListener('resize', syncViewport);
+window.addEventListener('orientationchange', () => setTimeout(syncViewport, 80));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewport);
+}
+
+/* 手機直向強制打橫（rotate 90deg）時的順暢觸控捲動輔助 */
+function bindRotatedTouchScroll(el) {
+  let lastX = 0;
+  el.addEventListener('touchstart', e => {
+    if (!isRotatedMobile || e.touches.length !== 1) return;
+    lastX = e.touches[0].clientX;
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!isRotatedMobile || e.touches.length !== 1) return;
+    if (el.scrollHeight <= el.clientHeight) return;
+    const x = e.touches[0].clientX;
+    const dx = x - lastX;
+    lastX = x;
+    el.scrollTop += dx;
+    e.preventDefault();
+  }, { passive: false });
+}
+bindRotatedTouchScroll(detailStory);
+bindRotatedTouchScroll(document.querySelector('.prologue-card'));
 
 /* ===== 背景音樂（漸入＋循環播放） ===== */
 const bgm = byId('bgm');
@@ -450,7 +575,6 @@ function tryStartBgm() {
       bgmStarted = true;
       fadeBgmTo(BGM_TARGET_VOLUME, BGM_FADE_IN_MS);
     }).catch(() => {
-      // 瀏覽器阻擋自動播放時，等待玩家首次互動後立刻漸入播放
       const unlock = () => {
         if (!bgmEnabled || bgmStarted) return;
         bgm.volume = 0;
@@ -533,6 +657,9 @@ function goToPrologue() {
 
 byId('start').addEventListener('click', () => {
   tryStartBgm();
+  if (isMobileBrowser() && screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(() => {});
+  }
   intro.setAttribute('data-playing', '');
   video.play().catch(goToPrologue);
 });
@@ -556,7 +683,7 @@ byId('enter-ward').addEventListener('click', () => {
   }, 1350);
 });
 
-/* ===== 病房 ===== */
+/* ===== 病房互動與介紹視窗 ===== */
 function renderProgress() {
   const marks = byId('marks');
   marks.replaceChildren();
@@ -567,7 +694,6 @@ function renderProgress() {
     marks.append(mark);
   });
   byId('count').textContent = visited.size + ' / ' + ITEMS.length;
-  if (visited.size === ITEMS.length) byId('instruction').textContent = '那些小小的陪伴，一直都在。';
 }
 
 function makeHotspots() {
@@ -596,22 +722,23 @@ function showItem(i) {
   byId('ward-item-' + i).setAttribute('data-seen', '');
   renderProgress();
   byId('detail-title').textContent = item.name;
-  byId('detail-subtitle').textContent = item.type;
-  byId('detail-story').textContent = item.story;
-  detail.showModal();
+  detailStory.textContent = item.story;
+  detail.hidden = false;
+  detailStory.scrollTop = 0;
   chime(440 + i * 32);
 }
 
-detail.querySelector('.close').addEventListener('click', () => detail.close());
-detail.addEventListener('click', e => {
-  if (e.target !== detail) return;
-  const b = detail.getBoundingClientRect();
-  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) detail.close();
-});
+function closeDetail() {
+  detail.hidden = true;
+}
 
-const bg = byId('ward-background');
-bg.addEventListener('load', () => { bg.hidden = false; byId('ward').setAttribute('data-custom', ''); }, { once: true });
-bg.src = WARD_BACKGROUND;
+byId('detail-close').addEventListener('click', closeDetail);
+detail.addEventListener('click', e => {
+  if (e.target === detail) closeDetail();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !detail.hidden) closeDetail();
+});
 
 makeHotspots();
 renderProgress();
